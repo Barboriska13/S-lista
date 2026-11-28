@@ -156,7 +156,10 @@ input[type=checkbox]{accent-color:var(--accent);width:1.2rem;height:1.2rem}
 .retryOv svg{width:7rem;height:7rem;transform:rotate(-90deg)}.retryOv .rbg{fill:none;stroke:rgba(239,231,214,.18);stroke-width:8}.retryOv .rfg{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;stroke-dasharray:301.6;stroke-dashoffset:301.6}
 .cdOv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(8,6,5,0);transition:background .25s,opacity .3s;opacity:0}
 .cdOv.on{opacity:1;background:rgba(8,6,5,.12)}
-.cdOv span{font:800 clamp(7rem,30vh,16rem)/1 var(--serif);color:var(--accent);opacity:.75;text-shadow:0 0 3rem rgba(217,164,65,.45)}
+.cdOv span{font:800 clamp(5rem,22vh,12rem)/1 var(--serif);letter-spacing:.06em;color:var(--accent);opacity:.75;text-shadow:0 0 3rem rgba(217,164,65,.45)}
+.cdOv span.cd-in{animation:cdin 1s ease-in both}@keyframes cdin{0%{opacity:0;transform:scale(.94)}100%{opacity:.75;transform:scale(1)}}
+.cdOv span.cd-pulse{animation:cdpulse 1s ease-in-out}@keyframes cdpulse{0%{transform:scale(1);opacity:.75}35%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:.75}}
+.cdOv span.go{color:var(--ok,#8CC269);text-shadow:0 0 3rem rgba(126,217,160,.45)}
 .cdOv span.pop{animation:cdpop .5s ease-out}@keyframes cdpop{0%{transform:scale(1.25);opacity:.4}25%{opacity:1}100%{transform:scale(1);opacity:.75}}
 .gbottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem) minmax(0,1fr);align-items:center;gap:1.5rem;padding:.4rem 1.8rem .3rem}
 .combo{display:flex;align-items:baseline;gap:.6rem}.combo b{font:800 3.2rem/1 var(--serif)}.combo span{font-size:.75rem;color:var(--muted)}
@@ -242,6 +245,14 @@ body:not(.midinav) .legend .kbadge,body:not(.midinav) .glegend .midiOnly{display
 @media(max-width:1100px){.posters{grid-template-columns:repeat(3,minmax(0,1fr))}.resGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.resRight{grid-column:span 2}}
 @media(max-width:760px){.homeGrid{grid-template-columns:minmax(0,1fr)}.contCard{justify-self:stretch}.posters{grid-template-columns:minmax(0,1fr)}.path{flex-wrap:wrap;gap:1rem}.path::before,.path .prog{display:none}.node{flex:0 0 30%}.resGrid{grid-template-columns:minmax(0,1fr)}.resRight{grid-column:auto}.field{grid-template-columns:minmax(0,1fr);gap:.4rem}.gbottom{grid-template-columns:minmax(0,1fr)}.glegend{display:none}.setGrid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* режим Hidden в уроках */
+.lhRow{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;margin:.4rem 0 1.4rem}
+.lhLbl{font-weight:700;letter-spacing:.04em}
+.lhNote{flex:1 1 18rem}
+.lhBadge{display:none;margin:0 0 1rem;padding:.55rem .9rem;border:1px solid var(--accent);border-radius:.4rem;color:var(--accent);font-size:.9rem}
+.lhBadge.on{display:block}
+body.lh-on .exCard .chip{border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -273,6 +284,7 @@ body:not(.midinav) .legend .kbadge,body:not(.midinav) .glegend .midiOnly{display
   <div class="page">
     <div class="topbar"><button class="back" data-go="home" data-act="back"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span data-i18n="back.menu"></span></button><span class="muted small" id="learnStat"></span></div>
     <h1 class="h1" data-i18n="learn.title"></h1>
+    <div class="lhRow"><span class="lhLbl">Hidden</span><div class="seg" data-seg="lhL"><button data-v="0" data-i18n="free.hidden.off"></button><button data-v="1" data-i18n="free.hidden.1"></button><button data-v="2" data-i18n="free.hidden.2"></button><button data-v="4" data-i18n="free.hidden.4"></button></div><span class="muted small lhNote" data-i18n="lh.note"></span></div>
     <div id="posters"></div>
   </div>
   <footer class="foot"><span class="legend" data-legend></span></footer>
@@ -288,7 +300,7 @@ body:not(.midinav) .legend .kbadge,body:not(.midinav) .glegend .midiOnly{display
     </div>
   </div>
   <div class="page">
-    <div class="warn" id="secLock"></div>
+    <div class="warn" id="secLock"></div><div class="lhBadge" id="secLh"></div>
     <div class="path" id="path"></div>
     <div class="nextStep" id="nextStep"><span><small data-i18n="sec.nextStep"></small><b id="nextStepTxt"></b></span><button class="btn" id="secGo" data-act="primary"></button></div>
   </div>
@@ -301,6 +313,7 @@ body:not(.midinav) .legend .kbadge,body:not(.midinav) .glegend .midiOnly{display
     <div class="topbar"><span class="row2"><button class="back" id="lessonBack" data-act="back"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span id="lessonBackTxt"></span></button><span class="crumb" id="lessonCrumb"></span></span></div>
     <div class="lessonHead"><div><small class="kicker" id="lessonKicker"></small><h1 class="h1" id="lessonTitle"></h1><p class="rule" id="lessonRule"></p></div><span class="emb big" id="lessonEmb"></span></div>
     <div class="ruleEx"><canvas id="ruleCv" role="img" data-i18n-aria="lesson.ruleAria"></canvas></div>
+    <div class="lhRow"><span class="lhLbl">Hidden</span><div class="seg" data-seg="lhS"><button data-v="0" data-i18n="free.hidden.off"></button><button data-v="1" data-i18n="free.hidden.1"></button><button data-v="2" data-i18n="free.hidden.2"></button><button data-v="4" data-i18n="free.hidden.4"></button></div><span class="muted small lhNote" data-i18n="lh.note"></span></div>
     <div class="exCards" id="exCards"></div>
   </div>
   <footer class="foot actionsBar"><span class="acts"><button class="btn" id="lessonGo" data-act="primary"></button><button class="btn ghost" id="lessonDemo" data-act="demo" data-i18n="lesson.demo"></button></span><span class="legend" data-legend></span></footer>
@@ -323,7 +336,7 @@ body:not(.midinav) .legend .kbadge,body:not(.midinav) .glegend .midiOnly{display
       <div class="field"><span data-i18n="free.mode"></span><div class="seg" data-seg="mode"><button data-li data-v="rhythm" data-i18n="mode.rhythm"></button><button data-li data-v="wait" data-i18n="mode.wait"></button></div></div>
       <div class="field"><label for="tempo" data-i18n="free.tempo"></label><div class="range"><input type="range" id="tempo" min="40" max="160" step="2" data-li-range><span class="val" id="tempoV"></span></div></div>
       <div class="field"><span data-i18n="free.len"></span><div class="seg" data-seg="bars"><button data-li data-v="4" data-i18n="free.bars4"></button><button data-li data-v="8" data-i18n="free.bars8"></button><button data-li data-v="16" data-i18n="free.bars16"></button></div></div>
-      <div class="field"><span data-i18n="free.hidden"></span><div class="seg" data-seg="hidden"><button data-li data-v="0" data-i18n="free.hidden.off"></button><button data-li data-v="2" data-i18n="free.hidden.2"></button><button data-li data-v="4" data-i18n="free.hidden.4"></button><button data-li data-v="8" data-i18n="free.hidden.8"></button></div></div>
+      <div class="field"><span data-i18n="free.hidden"></span><div class="seg" data-seg="hidden"><button data-li data-v="0" data-i18n="free.hidden.off"></button><button data-li data-v="1" data-i18n="free.hidden.1"></button><button data-li data-v="2" data-i18n="free.hidden.2"></button><button data-li data-v="4" data-i18n="free.hidden.4"></button></div></div>
       <p class="note" data-i18n="free.hiddenTxt"></p>
     </div>
   </div>
@@ -733,7 +746,7 @@ Object.assign(I18N.ru, {
 });
 Object.assign(I18N.ru, {
   'pop.early': 'Early', 'pop.late': 'Late', 'pop.wrong': 'Wrong', 'pop.miss': 'Miss', 'pop.extra': 'Extra', 'pop.fixed': 'Fixed', 'pop.apart': 'Together!',
-  'g.retrying': 'Retry…', 'g.newing': 'New piece…', 'g.combo': 'Combo', 'g.score': 'Score', 'g.early': 'early', 'g.late': 'late', 'g.avg': 'avg {v}', 'g.go': 'Go!',
+  'g.retrying': 'Retry…', 'g.newing': 'New piece…', 'g.combo': 'Combo', 'g.score': 'Score', 'g.early': 'early', 'g.late': 'late', 'g.avg': 'avg {v}', 'g.go': 'GO', 'g.ready': 'READY', 'g.set': 'SET',
   'r.passedV': 'Clear', 'r.failedV': 'Failed', 'r.record': 'New record!', 'r.score': 'Score',
   'r.perfect': 'Perfect (±{v} мс)', 'r.great': 'Great (±{v} мс)', 'r.good': 'Good (±{v} мс)', 'r.early': 'Early', 'r.late': 'Late', 'r.wrong': 'Wrong', 'r.miss': 'Miss', 'r.extra': 'Extra',
   'r.waitOk': 'Clean', 'r.waitWrong': 'Wrong',
@@ -743,9 +756,9 @@ Object.assign(I18N.ru, {
   'set.zoneV': '{p} пауза · {r} заново · {n} новая пьеса',
   'onb.nav.p': '{k} — главная кнопка экрана. Чёрные клавиши рядом — постоянные действия: назад, ещё раз, разделы, демо. Белые — пункты на экране по порядку, подписи видны на кнопках. В игре: {p} — пауза, {r} (держать) — заново, {n} (держать) — новая пьеса.',
   'free.src': 'Ноты', 'free.src.level': 'По уровню', 'free.src.ex': 'Как в упражнении', 'free.exSec': 'Раздел', 'free.exLesson': 'Урок', 'free.exEx': 'Упражнение', 'free.exNone': 'Пройдите хотя бы одно упражнение уроков — тогда здесь можно будет играть пьесы по его правилам.',
-  'free.exTitle': 'Свободная игра · {n} {t}', 'free.hidden': 'Взгляд вперёд', 'free.hidden.off': 'Выкл', 'free.hidden.2': '2 доли', 'free.hidden.4': '1 такт', 'free.hidden.8': '2 такта',
+  'free.exTitle': 'Свободная игра · {n} {t}', 'free.hidden': 'Hidden', 'free.hidden.off': 'Выкл', 'free.hidden.1': '1 доля', 'free.hidden.2': '2 доли', 'free.hidden.4': '4 доли',
   'free.hiddenTxt': 'Ноты гаснут, не доходя до линии: читайте заранее. После игры они проявляются с результатом. Очки × 1,1.',
-  'chip.hidden': 'взгляд вперёд', 'r.hidden': 'Взгляд вперёд · очки × 1,1',
+  'chip.hidden': 'hidden', 'r.hidden': 'Hidden · очки × 1,1',
 });
 Object.assign(I18N.ru, {
   'L.a2.e0': 'Правой рукой', 'L.a2.e1': 'Левой рукой', 'L.a2.e2': 'Двумя руками · с ожиданием', 'L.a2.e3': 'Двумя руками · в темпе',
@@ -757,7 +770,7 @@ Object.assign(I18N.ru, {
   'L.a3.e0': 'Правой · с ожиданием', 'L.a3.e1': 'Правой · в темпе', 'L.a3.e2': 'Левой · с ожиданием', 'L.a3.e3': 'Левой · в темпе',
   'L.o2.e0': 'Правой · с ожиданием', 'L.o2.e1': 'Правой · в темпе', 'L.o2.e2': 'Левой · с ожиданием', 'L.o2.e3': 'Левой · в темпе',
   'L.f2.e0': 'Правой · с ожиданием', 'L.f2.e1': 'Правой · в темпе', 'L.f2.e2': 'Левой · с ожиданием', 'L.f2.e3': 'Левой · в темпе',
-  'L.o3.e0': 'Октавы вместе', 'L.o3.e1': 'Ломаные в темпе', 'L.o3.e2': 'Под мелодией · с ожиданием', 'L.o3.e3': 'Под мелодией · в темпе',
+  'L.o3.e0': 'Под мелодией · с ожиданием', 'L.o3.e1': 'Под мелодией · в темпе', 'L.o3.e2': 'Под мелодией · с восьмыми',
   'L.a3.title': 'Ломаные квинты', 'L.a3.rule': 'Звуки квинты по очереди — прыжок «через линейку». Сначала каждой рукой отдельно: нижний звук ходит шагами, рука держит форму квинты и сдвигается вместе с ним. Двумя руками ломаные квинты будут в уроках 6.5 и 6.6.',
   'L.o2.title': 'Ломаные октавы', 'L.o2.rule': 'Звуки октавы по очереди, каждой рукой отдельно. Не ищите вторую ноту — это та же нота, только выше или ниже. Держите руку в форме октавы.',
   'L.f2.title': 'Ломаные кварты', 'L.f2.rule': 'Звуки кварты по очереди, каждой рукой отдельно: прыжок с линейки в промежуток через две ступени. Нижний звук ходит шагами.',
@@ -772,6 +785,11 @@ function t(key, vars) {
   return s;
 }
 if (typeof module !== 'undefined') module.exports = { t, I18N };
+Object.assign(I18N.ru, {
+  'lh.note': 'Уроки с исчезающими нотами: только упражнения в темпе, прогресс отдельный для каждого числа долей.',
+  'lh.beats1': '1 доля', 'lh.beats2': '2 доли', 'lh.beats4': '4 доли',
+  'lh.badge': 'Режим Hidden · {b}: ноты гаснут перед линией, в уроках только упражнения в темпе',
+});
 
 // ===== Музыкальная модель =====
 // Нота: { d: диатоническая ступень (C0 = 0, C4 = 28), alt: -1|0|1 }
@@ -1065,14 +1083,25 @@ function motionIv(count, o, rng, lo, hi) {
     if (want != null) { const diff = want - (midiOf(b, y) - midiOf(a, x)); if (diff) { const opts = []; if (okAlt(b, y + diff)) opts.push([x, y + diff]); if (okAlt(a, x - diff)) opts.push([x - diff, y]); if (opts.length) [x, y] = rng.pick(opts); } }
     return [x, y];
   };
+  // maxFix: сколько раз за пьесу можно встать на «тритонный» звук, где нужен знак; дальше такие звуки обходим
+  const needFix = (a, iv) => { const want = iv === 3 ? 5 : iv === 4 ? 7 : iv === 7 ? 12 : null; return want != null && midiOf(a + iv, keyAlt(key, L(a + iv))) - midiOf(a, keyAlt(key, L(a))) !== want; };
+  let fixes = 0;
+  const step = (cur, nextIv) => {
+    if (o.maxFix == null || nextIv == null || fixes < o.maxFix) return walkRoot(cur, lo, top, rng, [1, -1]);
+    const c = [1, -1, 2, -2].map(m => cur + m).filter(n => n >= lo && n <= top && !needFix(n, nextIv));
+    const near = c.filter(n => Math.abs(n - cur) === 1);
+    return near.length ? rng.pick(near) : c.length ? rng.pick(c) : walkRoot(cur, lo, top, rng, [1, -1]);
+  };
+  if (o.maxFix != null && needFix(r, deck[0]) && o.maxFix < 1) r = step(r, deck[0]);
   const alts = [], pairOf = [];
-  if (kind === 'harm') { for (let i = 0; i < count; i++) { res.push([r, r + deck[i]]); alts.push(fix(r, r + deck[i], deck[i])); r = walkRoot(r, lo, top, rng, [1, -1]); } return { chords: res, altsAll: alts }; }
+  if (kind === 'harm') { for (let i = 0; i < count; i++) { if (needFix(r, deck[i])) fixes++; res.push([r, r + deck[i]]); alts.push(fix(r, r + deck[i], deck[i])); r = step(r, deck[i + 1]); } return { chords: res, altsAll: alts }; }
   let k = 0;
   while (res.length < count) {
     const iv = deck[k++], up = rng() < 0.6, [x, y] = fix(r, r + iv, iv), i0 = res.length;
+    if (needFix(r, iv)) fixes++;
     res.push([up ? r : r + iv]); alts.push([up ? x : y]);
     if (res.length < count) { res.push([up ? r + iv : r]); alts.push([up ? y : x]); pairOf[i0] = i0 + 1; pairOf[i0 + 1] = i0; }
-    r = walkRoot(r, lo, top, rng, [1, -1]);
+    r = step(r, deck[k]);
   }
   return { chords: res, altsAll: alts, pairOf };
 }
@@ -1124,10 +1153,65 @@ function handsCollide(song) {
   for (const l of L) { const hi = Math.max(...l.notes.map(n => n.d)); for (const r of R) if (r.beat < l.beat + l.dur - 1e-6 && l.beat < r.beat + r.dur - 1e-6 && Math.min(...r.notes.map(n => n.d)) <= hi) return true; }
   return false;
 }
+// ===== Музыкальность: тоника, каденция, созвучия между руками =====
+const degOf = (d, key) => ((((d % 7) + 7) % 7) - tonicLetter(key) + 7) % 7; // 0 = I ступень
+// чистая кварта / квинта / октава: если по тональности выходит тритон, правим знак (как в motionIv)
+function ivAlts(a, b, key, rng) {
+  const L = d => ((d % 7) + 7) % 7; let x = keyAlt(key, L(a)), y = keyAlt(key, L(b));
+  const iv = b - a, want = iv === 3 ? 5 : iv === 4 ? 7 : iv === 7 ? 12 : null;
+  const okAlt = (d, al) => al >= -1 && al <= 1 && !(al === 1 && (L(d) === 2 || L(d) === 6) && keyAlt(key, L(d)) === 0) && !(al === -1 && (L(d) === 0 || L(d) === 3) && keyAlt(key, L(d)) === 0);
+  if (want != null) { const diff = want - (midiOf(b, y) - midiOf(a, x)); if (diff) { const o = []; if (okAlt(b, y + diff)) o.push([x, y + diff]); if (okAlt(a, x - diff)) o.push([x - diff, y]); if (o.length) [x, y] = rng.pick(o); } }
+  return [x, y];
+}
+// подходит ли последнее созвучие: звуки тонического трезвучия; в басу и соло — с тоникой; в септимах можно «джазовую» тонику с септимой
+function endOk(degs, role, sev) {
+  const T = sev ? [0, 2, 4, 6] : [0, 2, 4];
+  if (!degs.every(g => T.includes(g))) return false;
+  if (degs.includes(6) && !degs.includes(0)) return false;
+  if ((role === 'bass' || role === 'solo') && !degs.includes(0)) return false;
+  return true;
+}
+// оценка пьесы: каденция + созвучия между руками на сильных и слабых долях
+function musicScore(song, rng) {
+  const key = song.key, bpb = song.bpb, sc = { v: 0 };
+  const hands = song.staves === 'tb' ? ['t', 'b'] : [song.staves];
+  const notesOf = st => song.events.filter(e => e.staff === st && !e.rest);
+  for (const st of hands) {
+    const ev = notesOf(st); if (ev.length < 2) continue;
+    const last = ev[ev.length - 1], pen = ev[ev.length - 2], ante = ev[ev.length - 3];
+    const role = song.staves !== 'tb' ? 'solo' : st === 'b' ? 'bass' : 'top';
+    const lo = e => Math.min(...e.notes.map(n => n.d)), hi = e => Math.max(...e.notes.map(n => n.d));
+    if (endOk(last.notes.map(n => degOf(n.d, key)), role, song._sev)) sc.v += 12;
+    const p = degOf(role === 'bass' ? lo(pen) : hi(pen), key);
+    if (role === 'bass') { sc.v += p === 4 ? 4 : (p === 6 || p === 1) ? 3 : p === 3 ? 2 : 0; if (ante && degOf(lo(ante), key) === 3 && p === 4) sc.v += 2; }
+    else sc.v += (p === 6 || p === 1) ? 4 : p === 4 ? 2 : 0;
+  }
+  if (song.staves === 'tb') {
+    const R = notesOf('t'), Lh = notesOf('b');
+    const at = (arr, b) => arr.find(e => e.beat <= b + 1e-6 && b < e.beat + e.dur - 1e-6);
+    const onsets = [...new Set([...R, ...Lh].map(e => e.beat))];
+    for (const b of onsets) {
+      const r = at(R, b), l = at(Lh, b); if (!r || !l) continue;
+      const iv = ((Math.min(...r.notes.map(n => midiOf(n.d, n.alt))) - Math.min(...l.notes.map(n => midiOf(n.d, n.alt)))) % 12 + 12) % 12;
+      const strong = bpb === 4 ? (b % 2 < 1e-6) : (b % bpb < 1e-6);
+      if ([0, 3, 4, 7, 8, 9].includes(iv)) sc.v += strong ? 2 : 1;
+      else if (iv === 5) sc.v += strong ? -1 : 0.5;
+      else sc.v += strong ? -2 : -0.5;
+    }
+  }
+  return sc.v + rng() * 1.5; // немного случая — чтобы каденции и созвучия не были всегда одинаковыми
+}
+// из нескольких вариантов по тем же правилам упражнения берём самый музыкальный
 function generateSong(cfg, seed) {
   const s0 = seed || (Math.random() * 2 ** 31) | 0;
-  for (let k = 0; k < 20; k++) { const song = generateSong0(cfg, s0 + k * 7777); if (!(cfg.balanced && handsCollide(song))) return song; }
-  return generateSong0(cfg, s0);
+  if (!cfg.balanced && !cfg.musical) return generateSong0(cfg, s0);
+  const rng = makeRng(s0 ^ 0x5bd1e995);
+  let best = null, bestV = -Infinity;
+  for (let k = 0; k < 14; k++) {
+    const song = generateSong0(cfg, s0 + k * 7777); if (handsCollide(song)) continue;
+    const v = musicScore(song, rng); if (v > bestV) { bestV = v; best = song; }
+  }
+  return best || generateSong0(cfg, s0);
 }
 function generateSong0(cfg, seed) {
   const rng = makeRng(seed || (Math.random() * 2 ** 31) | 0);
@@ -1141,6 +1225,42 @@ function generateSong0(cfg, seed) {
   const bal = !!cfg.balanced, leapO = { _noLeap: bal && !cfg.exam, _exam: bal && !!cfg.exam };
   const pickK = (arr, n, ok) => { const all = arr.map((x, i) => i).filter(ok), c = all.slice(), out = []; while (out.length < n && c.length) { const j = c.splice(Math.floor(rng() * c.length), 1)[0]; out.push(j); for (let t = c.length - 1; t >= 0; t--) if (Math.abs(c[t] - j) <= 1) c.splice(t, 1); } const rest = all.filter(i => !out.includes(i)); while (out.length < n && rest.length) out.push(rest.splice(Math.floor(rng() * rest.length), 1)[0]); return out; };
 
+  // сдвиг всей мелодии руки на несколько ступеней (рисунок и скачки те же), чтобы она пришла в тонику
+  const sev = [cfg.motionOpts, cfg.motionOptsL].some(o => o && o.iv != null && [].concat(o.iv).includes(6));
+  function endShift(m, staff, lo, hi, opts) {
+    const N = m.chords.length; if (!N || (m.alts && m.alts.some(a => a != null))) return;
+    const hd = cfg.hands || 'one';
+    const role = staves !== 'tb' || hd === 'parallel' ? 'solo' : hd === 'mirror' ? 'mirror' : staff === 'b' ? 'bass' : 'top';
+    const lastIdx = [N - 1]; if (m.pairOf && m.pairOf[N - 1] != null) lastIdx.push(m.pairOf[N - 1]);
+    const isIv = !!m.altsAll && opts && opts.iv != null;
+    const needFix = (a, b) => { const iv = b - a, want = iv === 3 ? 5 : iv === 4 ? 7 : iv === 7 ? 12 : null; return want != null && midiOf(b, keyAlt(key, ((b % 7) + 7) % 7)) - midiOf(a, keyAlt(key, ((a % 7) + 7) % 7)) !== want; };
+    const pairs = sh => { const out = []; for (let i = 0; i < N; i++) { const c = m.chords[i].map(d => d + sh); if (c.length === 2) out.push(c); else if (m.pairOf && m.pairOf[i] != null && m.pairOf[i] > i) { const a = c[0], b = m.chords[m.pairOf[i]][0] + sh; out.push([Math.min(a, b), Math.max(a, b)]); } } return out; };
+    const fixes0 = isIv ? pairs(0).filter(([a, b]) => needFix(a, b)).length : 0;
+    // правая рука охотнее сдвигается вверх, левая — вниз (так руки не заходят друг на друга); можно выйти за диапазон на 2 ступени: вниз в басовом ключе, вверх в скрипичном
+    const order = role === 'bass' ? [0, -1, -2, -3, -4, -5, -6, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6];
+    const lo2 = staff === 'b' ? Math.max(GEN_MIN_D, lo - 2) : lo, hi2 = staff === 't' && !(opts && (opts.harmP || opts.chordP)) ? hi + 2 : hi;
+    const secs = m.chords[N - 1].length === 2 && m.chords[N - 1][1] - m.chords[N - 1][0] === 1; // секунды-кластеры: достаточно тоники в созвучии
+    for (const sh of order) {
+      const all = m.chords.flat().map(d => d + sh); if (Math.min(...all) < lo2 || Math.max(...all) > hi2) continue;
+      const degs = lastIdx.flatMap(i => m.chords[i].map(d => degOf(d + sh, key)));
+      if (secs) { if (!degs.includes(0)) continue; }
+      else if (!endOk(degs, role === 'mirror' ? 'top' : role, sev)) continue;
+      if (isIv && opts.maxFix != null && pairs(sh).filter(([a, b]) => needFix(a, b)).length > Math.max(opts.maxFix, fixes0)) continue;
+      if (sh) {
+        for (let i = 0; i < N; i++) m.chords[i] = m.chords[i].map(d => d + sh);
+        if (isIv) {
+          // знаки чистых интервалов пересчитываем на новом месте
+          for (let i = 0; i < N; i++) {
+            const c = m.chords[i];
+            if (c.length === 2) m.altsAll[i] = ivAlts(c[0], c[1], key, rng);
+            else if (m.pairOf && m.pairOf[i] != null && m.pairOf[i] > i) { const j = m.pairOf[i], a = c[0], b = m.chords[j][0], lowFirst = a <= b, [xa, xb] = ivAlts(Math.min(a, b), Math.max(a, b), key, rng); m.altsAll[i] = [lowFirst ? xa : xb]; m.altsAll[j] = [lowFirst ? xb : xa]; }
+            else if (!(m.pairOf && m.pairOf[i] != null)) m.altsAll[i] = c.map(d => keyAlt(key, ((d % 7) + 7) % 7));
+          }
+        }
+      }
+      return;
+    }
+  }
   function melody(staff, unitsX, restP, motionFn, opts, rhGiven) {
     const rh = rhGiven || (bal ? genRhythmQuota(bars, bpb, unitsX, restP, rng) : genRhythm(bars, bpb, unitsX, restP, rng));
     const notesIdx = rh.filter(e => !e.rest);
@@ -1148,6 +1268,7 @@ function generateSong0(cfg, seed) {
     const lo = Math.max(range0[0], GEN_MIN_D), hi = Math.max(range0[1], lo + 5);
     const harmP = bal ? (opts.harmP || 0) : 0, chordP = bal ? (opts.chordP || 0) : 0;
     const m = motionFn(notesIdx.length, Object.assign({ _key: key }, opts, leapO, bal ? { harmP: 0, chordP: 0 } : {}), rng, lo, hi, staff === 'b' ? 'L' : 'R');
+    if (bal || cfg.musical) endShift(m, staff, lo, hi, opts);
     // точное число созвучий (кляксы, терции, аккорды) вместо вероятности
     if (harmP || chordP) {
       const iv = motionFn === motionMixSec ? 1 : 2, N = m.chords.length, n = harmP ? Math.max(2, Math.round(harmP * N)) : Math.max(1, Math.round(chordP * N));
@@ -1155,8 +1276,11 @@ function generateSong0(cfg, seed) {
       pickK(m.chords, n, i => i > 0 && i < N - 1 && m.chords[i].length === 1 && m.chords[i][0] + iv <= hi + (iv === 1 ? 0 : 2) && (!qOnly || notesIdx[i].dur === 1)).forEach(i => { m.chords[i] = [m.chords[i][0], m.chords[i][0] + iv]; });
     }
     let accSet = null;
-    if (bal && cfg.accidentals) { const N = m.chords.length; accSet = new Set(pickK(m.chords, Math.max(2, Math.round(cfg.accidentals * N)), i => i > 0 && m.chords[i].length === 1 && !(m.alts && m.alts[i] != null))); }
-    else if (bal && cfg.accCount && staff === accStaff) { const N = m.chords.length; const single = m.chords.some((c, i) => i > 0 && i < N - 1 && c.length === 1); accSet = new Set(pickK(m.chords, cfg.accCount, i => i > 0 && i < N - 1 && (single ? m.chords[i].length === 1 : true) && !(m.alts && m.alts[i] != null))); }
+    if (bal && cfg.accidentals) { const N = m.chords.length; accSet = new Set(pickK(m.chords, Math.max(2, Math.round(cfg.accidentals * N)), i => i > 0 && i < N - 1 && m.chords[i].length === 1 && !(m.alts && m.alts[i] != null))); }
+    else if (bal && cfg.accCount && staff === accStaff) { const N = m.chords.length; const single = m.chords.some((c, i) => i > 0 && i < N - 1 && c.length === 1); const lastBar = (bars - 1) * bpb - 1e-6;
+      // знаки — на четвертях и длиннее (на восьмых и шестнадцатых знак теснит соседние ноты), если таких нот хватает
+      const longOk = i => notesIdx[i].dur >= 1, nLong = m.chords.filter((c, i) => i > 0 && i < N - 1 && longOk(i) && notesIdx[i].beat < lastBar).length;
+      accSet = new Set(pickK(m.chords, cfg.accCount, i => i > 0 && i < N - 1 && notesIdx[i].beat < lastBar && (nLong < cfg.accCount * 2 || longOk(i)) && (single ? m.chords[i].length === 1 : true) && !(m.alts && m.alts[i] != null))); }
     if (accSet && m.altsAll) {
       // интервал сдвигаем целиком (оба звука — одинаковым знаком), чтобы квинта осталась квинтой
       const Lt = d => ((d % 7) + 7) % 7, ok = (d, a, a0) => a >= -1 && a <= 1 && !(a0 === 0 && a === 1 && (Lt(d) === 2 || Lt(d) === 6)) && !(a0 === 0 && a === -1 && (Lt(d) === 0 || Lt(d) === 3));
@@ -1176,7 +1300,7 @@ function generateSong0(cfg, seed) {
         if (m.alts && m.alts[k] != null) ev.notes[0].alt = m.alts[k];
         if (m.altsAll && m.altsAll[k]) ev.notes.forEach((n, j) => { if (m.altsAll[k][j] != null) n.alt = m.altsAll[k][j]; });
         if (cfg.fingering && m.fing) ev.finger = m.fing[k];
-        if ((cfg.accidentals || accSet) && (ev.notes.length === 1 || (accSet && accSet.has(k))) && (accSet ? accSet.has(k) : rng() < cfg.accidentals)) {
+        if ((cfg.accidentals || accSet) && (ev.notes.length === 1 || (accSet && accSet.has(k))) && (accSet ? accSet.has(k) : rng() < cfg.accidentals && !(cfg.musical && e.beat >= (bars - 1) * bpb - 1e-6))) {
           // в созвучии знак получают все звуки сразу — интервал остаётся тем же
           const lt = n => ((n.d % 7) + 7) % 7;
           const canUp = ev.notes.every(n => n.alt < 1 && !(n.alt === 0 && (lt(n) === 2 || lt(n) === 6))), canDn = ev.notes.every(n => n.alt > -1 && !(n.alt === 0 && (lt(n) === 0 || lt(n) === 3)));
@@ -1246,7 +1370,11 @@ function generateSong0(cfg, seed) {
     melody('t', units, cfg.rest || 0, motion, mo);
     const rh = events.filter(e => e.staff === 't'), c = rh.find(e => !e.rest);
     const c0 = c ? c.notes[0].d : 28;
-    const minRH = Math.min(...rh.filter(e => !e.rest).flatMap(e => e.notes.map(n => n.d))), axis = 2 * minRH - 4;
+    const minRH = Math.min(...rh.filter(e => !e.rest).flatMap(e => e.notes.map(n => n.d)));
+    // ось зеркала: не выше «квинты под правой рукой»; опускаем её на 0–6 ступеней, чтобы левая рука пришла в тонику
+    const lastRH = [...rh].reverse().find(e => !e.rest);
+    let axis = 2 * minRH - 4;
+    if (bal && lastRH) { const lr = Math.min(...lastRH.notes.map(n => n.d)); for (let j = 0; j < 7; j++) if (degOf(axis - j - lr, key) === 0) { axis -= j; break; } }
     for (const e of rh) {
       const lh = { beat: e.beat, dur: e.dur, staff: 'b', rest: e.rest, notes: [] };
       // зеркально: ось берём так, чтобы левая рука всегда была хотя бы на квинту ниже самой низкой ноты правой
@@ -1285,7 +1413,7 @@ function generateSong0(cfg, seed) {
     melody(staves, units, cfg.rest || 0, motion, mo);
   }
   events.sort((a, b) => a.beat - b.beat || (a.staff < b.staff ? 1 : -1));
-  return { title: cfg.title || 'Упражнение', bpm: cfg.bpm || 60, bpb, key, staves, events, totalBeats: bars * bpb, fingering: !!cfg.fingering };
+  return { title: cfg.title || 'Упражнение', bpm: cfg.bpm || 60, bpb, key, staves, events, totalBeats: bars * bpb, fingering: !!cfg.fingering, _sev: sev };
 }
 
 // ===== Встроенные мелодии (общественное достояние) =====
@@ -1529,7 +1657,7 @@ const SECTIONS = [
   { id: 'octaves', level: 'adv', lessons: [
     lesson('o1', [ex(W, { staves: 't', motion: 'iv', motionOpts: { iv: 7 }, units: qh, bars: 4, range: T }), ex(W, { staves: 'b', motion: 'iv', motionOpts: { iv: 7 }, units: qh, bars: 4, range: B }), ex(W, { staves: 'tb', hands: 'both', motion: 'iv', motionOpts: { iv: 7 }, units: { q: 2, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7 }, unitsL: { h: 1 }, bars: 4, range: { t: T, b: B } }), ex(R, { staves: 'tb', hands: 'both', motion: 'iv', motionOpts: { iv: 7 }, units: { q: 2, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7 }, unitsL: { h: 1 }, bars: 4, range: { t: T, b: B } }, 52)]),
     lesson('o2', [ex(W, { staves: 't', motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 4, h: 1 }, bars: 4, range: T }), ex(R, { staves: 't', motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 3, ee: 1, h: 1 }, bars: 4, range: T }, 56), ex(W, { staves: 'b', motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 4, h: 1 }, bars: 4, range: B }), ex(R, { staves: 'b', motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 3, ee: 1, h: 1 }, bars: 4, range: B }, 56)]),
-    lesson('o3', [ex(W, { staves: 'b', motion: 'iv', motionOpts: { iv: 7 }, units: { q: 2, h: 1 }, bars: 4, range: B }), ex(R, { staves: 'b', motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 3, h: 1 }, bars: 4, range: B }, 54), ex(W, { staves: 'tb', hands: 'both', motion: 'scale', motionOpts: { dir: 'any', len: [3, 6] }, units: { q: 3, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7, kind: 'mel' }, unitsL: { q: 3, h: 1 }, bars: 4, range: { t: T, b: B } }), ex(R, { staves: 'tb', hands: 'both', motion: 'scale', motionOpts: { dir: 'any', len: [3, 6] }, units: { q: 3, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7, kind: 'mel' }, unitsL: { q: 3, h: 1 }, bars: 4, range: { t: T, b: B } }, 54)]),
+    lesson('o3', [ex(W, { staves: 'tb', hands: 'both', motion: 'scale', motionOpts: { dir: 'any', len: [3, 6] }, units: { q: 3, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7, kind: 'mel' }, unitsL: { q: 3, h: 1 }, bars: 4, range: { t: T, b: B } }), ex(R, { staves: 'tb', hands: 'both', motion: 'scale', motionOpts: { dir: 'any', len: [3, 6] }, units: { q: 3, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7, kind: 'mel' }, unitsL: { q: 3, h: 1 }, bars: 4, range: { t: T, b: B } }, 54), ex(R, { staves: 'tb', hands: 'both', eeOverLong: true, motion: 'scale', motionOpts: { dir: 'any', len: [3, 6] }, units: { q: 3, h: 1, ee: 1 }, motionL: 'iv', motionOptsL: { iv: 7, kind: 'mel' }, unitsL: { h: 2, q: 1 }, bars: 4, range: { t: T, b: B } }, 54)]),
     lesson('o4', [ex(W, { staves: 'tb', hands: 'both', motion: 'iv', motionOpts: { iv: 7 }, units: { q: 2, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7 }, unitsL: { h: 1 }, bars: 4, range: { t: T, b: B } }), ex(R, { staves: 'tb', hands: 'both', motion: 'iv', motionOpts: { iv: 7 }, units: { q: 2, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7 }, unitsL: { h: 1 }, bars: 4, range: { t: T, b: B } }, 52), ex(R, { staves: 'tb', hands: 'both', motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 3, ee: 1, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7 }, unitsL: { h: 2, q: 1 }, bars: 4, range: { t: T, b: B } }, 52)]),
     lesson('o5', [ex(W, { staves: 'tb', hands: 'both', motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 4, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7 }, unitsL: { h: 1 }, bars: 4, range: { t: T, b: B } }), ex(R, { staves: 'tb', hands: 'both', motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 3, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7 }, unitsL: { h: 1 }, bars: 4, range: { t: T, b: B } }, 56), ex(R, { staves: 'tb', hands: 'both', eeOverLong: true, motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 3, ee: 1, h: 1 }, motionL: 'iv', motionOptsL: { iv: 7 }, unitsL: { h: 1 }, bars: 4, range: { t: T, b: B } }, 60)]),
     lesson('o6', [ex(W, { staves: 'tb', hands: 'holdMelody', motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 4, h: 1 }, bars: 4, range: { b: B } }), ex(R, { staves: 'tb', hands: 'holdMelody', holdHalves: true, motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 3, h: 1 }, bars: 4, range: { b: B } }, 56), ex(R, { staves: 'tb', hands: 'holdMelody', holdHalves: true, motion: 'iv', motionOpts: { iv: 7, kind: 'mel' }, units: { q: 3, ee: 1, h: 1 }, bars: 4, range: { b: B } }, 60)]),
@@ -1567,6 +1695,12 @@ SECTIONS.forEach((s, si) => {
       // случайные знаки: после урока «Знаки альтерации», 1 на каждые 4 такта; не в уроках, которые и так про знаки, и не в первом упражнении с ожиданием
       const accLesson = (si === 0 && li >= n5) || l.keyed;
       if (!(si === 0 && li < n5) && !accLesson && !e.gen.accidentals && e.gen.motion !== 'accPat' && !(k === 0 && e.mode === 'wait' && !l.exam)) e.gen.accCount = Math.max(1, Math.round((e.gen.bars || 4) / 4));
+      // квинты, септимы, кварты: интервал сам по себе иногда требует знака (си–фа), поэтому случайных знаков нет,
+      // кроме экзамена (1 на 8 тактов), а «чинящих» знаков — не больше одного на пьесу
+      if (s.id === 'fifths' || s.id === 'fourths') {
+        if (l.exam) e.gen.accCount = Math.max(1, Math.round((e.gen.bars || 4) / 8)); else delete e.gen.accCount;
+        for (const key of ['motionOpts', 'motionOptsL']) if (e.gen[key] && e.gen[key].iv != null) e.gen[key] = Object.assign({}, e.gen[key], { maxFix: 1 });
+      }
     });
   });
 });
@@ -1585,7 +1719,7 @@ const PRESETS = {
 Object.keys(PRESETS).forEach(k => { PRESETS[k].label = t('free.level.' + k); });
 function presetConfig(id, clef, bars) {
   const g = JSON.parse(JSON.stringify(PRESETS[id].gen));
-  g.staves = clef; g.bars = bars;
+  g.staves = clef; g.bars = bars; g.musical = true; // конец на тонике и созвучия между руками — как в уроках
   if (clef === 'tb') g.hands = id === 'pro' ? 'both' : 'melodyHold';
   return g;
 }
@@ -1919,7 +2053,7 @@ const C_BASE = Object.assign({}, C);
 
 class PageView extends StaffView {
   constructor(canvas) { super(canvas); this.pageMode = true; }
-  setSong(song, opts = {}) { this._warp = {}; this.theme = PAGE_THEMES[opts.sheet] || PAGE_THEMES.paper; super.setSong(song, Object.assign({}, opts, { static: true })); }
+  setSong(song, opts = {}) { this.theme = PAGE_THEMES[opts.sheet] || PAGE_THEMES.paper; super.setSong(song, Object.assign({}, opts, { static: true })); }
   colorOf(ev, i, st) {
     const r = ev.res[i];
     if (r) return (r.r === 'wrong' || r.r === 'miss' || r.r === 'fixed') ? C.pitch : (r.r === 'early' || r.r === 'late') ? C.rhythm : C.ok;
@@ -1935,13 +2069,21 @@ class PageView extends StaffView {
     const sysU = two ? 15.5 : 4, gapU = two ? 6.5 : 7.5, headU = 11, footU = 3;
     this.sheetX = Math.max(12, (this.W - 1240) / 2); this.sheetW = this.W - 2 * this.sheetX; this.sheetY = 14;
     const avail = this.H - this.sheetY;
-    const bps0 = (this.sheetW < 760 ? 2 : this.sheetW < 1000 ? 3 : 4);
-    let K = Math.min(two ? 3 : 5, Math.max(1, Math.ceil(song.totalBeats / song.bpb / bps0)));
-    while (K > 1 && avail / (headU + K * sysU + (K - 1) * gapU + footU) < 8.5) K--;
-    this.sp = Math.max(7, Math.min(14, avail / (headU + K * sysU + (K - 1) * gapU + footU), this.sheetW / 90));
-    const sp = this.sp;
+    // каждая доля — одинаковой ширины; тактов в строке столько, чтобы самые короткие ноты не слипались
+    let gap = 1; for (let i = 1; i < song.events.length; i++) { const d = song.events[i].beat - song.events[i - 1].beat; if (d > 1e-6) gap = Math.min(gap, d); }
+    for (const e of song.events) if (!e.rest && e.dur > 1e-6) gap = Math.min(gap, e.dur);
+    const bpsMax = (this.sheetW < 760 ? 2 : this.sheetW < 1000 ? 3 : 4);
+    const bpsFor = sp => { const line = this.sheetW - 10 * sp - this.sysPanelW(sp, 0), need = (song.bpb + 0.65) * 1.9 * sp / gap; return Math.max(1, Math.min(bpsMax, Math.floor(line / need))); };
+    let bps = bpsMax, K = 1, sp = 10;
+    for (let it = 0; it < 2; it++) {
+      K = Math.min(two ? 3 : 5, Math.max(1, Math.ceil(song.totalBeats / song.bpb / bps)));
+      while (K > 1 && avail / (headU + K * sysU + (K - 1) * gapU + footU) < 8.5) K--;
+      sp = Math.max(7, Math.min(14, avail / (headU + K * sysU + (K - 1) * gapU + footU), this.sheetW / 90));
+      bps = bpsFor(sp);
+    }
+    this.sp = sp;
     this.K = K; this.sysH = sysU * sp; this.sysGap = gapU * sp; this.headH = headU * sp; this.margin = 5 * sp;
-    this.barsPerSys = (this.sheetW < 760 ? 2 : this.sheetW < 1000 ? 3 : 4);
+    this.barsPerSys = bps;
     // первая строка вмещает ещё и вступительные такты с паузами (они узкие), остальные — обычное число тактов
     const nBars = Math.round(song.totalBeats / song.bpb), lead = song.leadIn || 0;
     this.systems = []; let bar = 0, k = 0;
@@ -1952,20 +2094,8 @@ class PageView extends StaffView {
     }
     this.pages = Math.ceil(this.systems.length / K);
   }
-  // нелинейная шкала времени в такте: промежуток между соседними началами нот весит как длительность^0.6
-  warp(bar, ib) {
-    const song = this.song, bpb = song.bpb; this._warp = this._warp || {};
-    let m = this._warp[bar];
-    if (!m) {
-      const on = new Set([0, bpb]); for (const e of song.events) { const r = e.beat - bar * bpb; if (r > 1e-6 && r < bpb - 1e-6) on.add(Math.round(r * 1000) / 1000); }
-      const pts = [...on].sort((a, b) => a - b), w = []; for (let i = 1; i < pts.length; i++) w.push(Math.pow(pts[i] - pts[i - 1], 0.35));
-      const tot = w.reduce((a, b) => a + b, 0), us = [0]; w.forEach(x => us.push(us[us.length - 1] + x / tot * bpb));
-      m = this._warp[bar] = { pts, us, weight: tot };
-    }
-    const { pts, us } = m; for (let i = 1; i < pts.length; i++) if (ib <= pts[i] + 1e-9) return us[i - 1] + (us[i] - us[i - 1]) * (ib - pts[i - 1]) / (pts[i] - pts[i - 1]);
-    return ib;
-  }
-  sysPanel(k) { const sp = this.sp, n = Math.abs(this.song.key); return 0.8 * sp + 3.4 * sp + n * 1.05 * sp + (k === 0 ? 2.9 * sp : 0.9 * sp); }
+  sysPanelW(sp, k) { const n = Math.abs(this.song.key); return 0.8 * sp + 3.4 * sp + n * 1.05 * sp + (k === 0 ? 2.9 * sp : 0.9 * sp); }
+  sysPanel(k) { return this.sysPanelW(this.sp, k); }
   pageOf(beat) {
     // страница переворачивается, когда до её конца остаётся один такт
     const b = Math.max(0, beat) + this.song.bpb + 1e-6, sys = this.systems.find(x => b < x.b1) || this.systems[this.systems.length - 1];
@@ -1974,13 +2104,13 @@ class PageView extends StaffView {
   sysGeom(sys) {
     const sp = this.sp, song = this.song, x0 = this.sheetX + this.margin, x1 = this.sheetX + this.sheetW - this.margin, panel = this.sysPanel(sys.k);
     const bw = (x1 - x0 - panel) / (this.barsPerSys);
-    // ширина такта — по его наполнению: такт с шестнадцатыми шире такта из четвертей (на всю строку — та же сумма)
-    const bpb = song.bpb, firstBar = Math.round(sys.b0 / bpb), nb = Math.round((sys.b1 - sys.b0) / bpb);
-    const wts = []; for (let i = 0; i < nb; i++) { this.warp(firstBar + i, 0); wts.push(Math.max(bpb, this._warp[firstBar + i].weight)); }
-    const avg = wts.reduce((a, b) => a + b, 0) / Math.max(1, nb), full = (x1 - x0 - panel) * Math.min(1, nb / (sys.cap || this.barsPerSys));
-    const widths = wts.map(w => full * (0.35 + 0.65 * w / avg) / nb), starts = [0]; widths.forEach(w => starts.push(starts[starts.length - 1] + w));
-    // внутри такта короткие ноты получают больше места, чем по чистому времени (иначе шестнадцатые слипаются)
-    const xOf = b => { const rel = b - sys.b0, bar = Math.max(0, Math.min(nb - 1, Math.floor(rel / bpb + 1e-9))), ib = rel - bar * bpb, w = widths[bar]; return x0 + panel + starts[bar] + w * (0.85 + this.warp(firstBar + bar, ib) * (bpb - 0.65) / bpb) / (bpb + 0.45); };
+    // все доли одинаковой ширины; только вступительные такты с паузами узкие
+    const bpb = song.bpb, firstBar = Math.round(sys.b0 / bpb), nb = Math.round((sys.b1 - sys.b0) / bpb), lead = song.leadIn || 0, LW = 0.4;
+    const wts = []; for (let i = 0; i < nb; i++) wts.push(firstBar + i < lead ? LW : 1);
+    const capW = (sys.cap || this.barsPerSys) - (sys.k === 0 ? lead * (1 - LW) : 0), sumW = wts.reduce((a, b) => a + b, 0);
+    const unit = (x1 - x0 - panel) / Math.max(capW, sumW);
+    const widths = wts.map(w => w * unit), starts = [0]; widths.forEach(w => starts.push(starts[starts.length - 1] + w));
+    const xOf = b => { const rel = b - sys.b0, bar = Math.max(0, Math.min(nb - 1, Math.floor(rel / bpb + 1e-9))), ib = rel - bar * bpb, w = widths[bar]; return x0 + panel + starts[bar] + w * (0.65 + ib) / (bpb + 0.65); };
     const barX = i => x0 + panel + starts[Math.max(0, Math.min(nb, i))];
     return { x0, x1, panel, bw, xOf, barX, xEnd: barX(nb) };
   }
@@ -2683,7 +2813,8 @@ const Nav = {
     const pk = this.pauseKey(), rk = this.retryKey(), nk = this.newKey(), game_ = current === 'game';
     const pauseOn = document.getElementById('pauseOv').classList.contains('on');
     // в игре: только пауза и «заново»
-    if (game_ && !pauseOn && !document.getElementById('helpOv').classList.contains('on')) {
+    const keyOn = document.getElementById('keyOv').classList.contains('on');
+    if (game_ && !pauseOn && !keyOn && !document.getElementById('helpOv').classList.contains('on')) {
       if (m === pk) pauseGame(); else if (m === rk) Retry.down('same'); else if (m === nk) Retry.down('new');
       return;
     }
@@ -2953,7 +3084,7 @@ if (typeof module !== 'undefined') module.exports = { calStats };
 // ===== Интерфейс =====
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = 'v0.9.1';
+const VERSION = 'v0.10';
 const STORE = 'slista.v1';
 let DB = { progress: {}, settings: {} };
 try { const raw = localStorage.getItem(STORE); if (raw) DB = Object.assign(DB, JSON.parse(raw)); } catch (e) {}
@@ -2963,6 +3094,8 @@ const S = Object.assign({ view: 'tape', sheet: 'paper', metronome: true, metroVo
   sfx: true, sfxVol: 0.8, fingerMode: 'hints', visualOffset: 0, midiNav: true, zoneBase: 21, navOct: 60, keyHint: false, onboarded: false, calibrated: false, uiScale: 'auto',
   free: { level: 'novice', clef: 't', mode: 'rhythm', bars: 8, bpm: 60, src: 'level', hidden: 0, exSi: 0, exLi: 0, exK: 0 }, melMode: 'rhythm' }, DB.settings);
 S.free = Object.assign({ src: 'level', hidden: 0, exSi: 0, exLi: 0, exK: 0 }, S.free);
+// «взгляд вперёд» стал 1 / 2 / 4 доли вместо 2 / 4 / 8
+if (![0, 1, 2, 4].includes(S.free.hidden)) S.free.hidden = 4;
 DB.settings = S;
 function save() { try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch (e) {} }
 // версия 5: в уроках больше нет звёзд — «пройдено», если ноты и ритм ≥ 90 % (с ожиданием — без ошибок)
@@ -2977,6 +3110,8 @@ if (!DB.v5) {
   }
   DB.v5 = true; save();
 }
+// версия 6: в «Октавах в басу» убраны два первых упражнения (повторяли прошлые уроки) — результаты сдвигаем
+if (!DB.v6) { const P = DB.progress.o3; if (P) DB.progress.o3 = Object.assign({}, P[2] ? { 0: P[2] } : {}, P[3] ? { 1: P[3] } : {}); DB.v6 = true; save(); }
 function applyI18n() {
   document.documentElement.lang = LANG; document.title = t('app.title');
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
@@ -3040,34 +3175,40 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 
 // ---- прогресс ----
 function lessonsFlat() { const out = []; SECTIONS.forEach((s, si) => s.lessons.forEach((l, i) => out.push({ s, si, l, i }))); return out; }
-function exRec(lid, k) { return (DB.progress[lid] || {})[k]; }
-function exPassed(lid, k) { const r = exRec(lid, k); return !!(r && r.passed); }
-function lessonPassed(l) { return l.exercises.every((_, k) => exPassed(l.id, k)); }
-function lessonStarted(l) { return l.exercises.some((_, k) => exRec(l.id, k)); }
-function sectionPassed(sec) { return lessonPassed(sec.lessons[sec.lessons.length - 1]); }
-function sectionOpen(si) { return S.unlockAll || si === 0 || sectionPassed(SECTIONS[si - 1]); }
+// режим Hidden в уроках: свой прогресс для каждого числа долей, только упражнения «в темпе»; открытость уроков — по обычному прогрессу
+const lh = () => S.lessonHidden || 0;
+function progStore(h = lh()) { if (!h) return DB.progress; DB.progressH = DB.progressH || {}; return DB.progressH[h] = DB.progressH[h] || {}; }
+function exList(l, h = lh()) { return l.exercises.map((_, k) => k).filter(k => !h || l.exercises[k].mode === 'rhythm'); }
+function exRec(lid, k, h = lh()) { return (progStore(h)[lid] || {})[k]; }
+function exPassed(lid, k, h = lh()) { const r = exRec(lid, k, h); return !!(r && r.passed); }
+function lessonPassed(l, h = lh()) { return exList(l, h).every(k => exPassed(l.id, k, h)); }
+function lessonStarted(l, h = lh()) { return exList(l, h).some(k => exRec(l.id, k, h)); }
+function sectionPassed(sec, h = lh()) { return lessonPassed(sec.lessons[sec.lessons.length - 1], h); }
+function sectionOpen(si) { return S.unlockAll || si === 0 || sectionPassed(SECTIONS[si - 1], 0); }
 function lessonOpen(sec, idx) {
   const si = SECTIONS.indexOf(sec);
   if (!sectionOpen(si)) return false;
   if (S.unlockAll || idx === 0) return true;
   const l = sec.lessons[idx];
-  if (l.bonus) return lessonPassed(sec.lessons[idx - 1]);
-  for (let j = idx - 1; j >= 0; j--) if (!sec.lessons[j].bonus) return lessonPassed(sec.lessons[j]);
+  if (l.bonus) return lessonPassed(sec.lessons[idx - 1], 0);
+  for (let j = idx - 1; j >= 0; j--) if (!sec.lessons[j].bonus) return lessonPassed(sec.lessons[j], 0);
   return true;
 }
 function examInfo(sec) {
-  const l = sec.lessons[sec.lessons.length - 1], rs = l.exercises.map((_, k) => exRec(l.id, k));
+  const l = sec.lessons[sec.lessons.length - 1], rs = exList(l).map(k => exRec(l.id, k));
   return { passed: lessonPassed(l), any: rs.some(Boolean), best: rs.filter(Boolean).map(r => r.overall) };
 }
 function defaultSection() { let si = 0; for (let i = 0; i < SECTIONS.length; i++) { if (!sectionOpen(i)) break; si = i; if (!sectionPassed(SECTIONS[i])) break; } return si; }
 function nextLessonIdx(sec) { return sec.lessons.findIndex((l, i) => lessonOpen(sec, i) && !lessonPassed(l)); }
-function firstOpenEx(l) { return l.exercises.findIndex((_, k) => !exPassed(l.id, k)); }
+function firstOpenEx(l, h = lh()) { const k = exList(l, h).find(k => !exPassed(l.id, k, h)); return k == null ? -1 : k; }
 const recText = r => r ? (r.mode === 'wait' || r.rhythm == null ? t('rec.wait', { p: pct0(r.pitch ?? r.overall) }) : t('rec.rhythm', { p: pct0(r.pitch), r: pct0(r.rhythm) })) : t('ex.never');
 
 // ---- главная ----
 let heroView = null;
 function renderHome() {
   midiStatusUI();
+  const hs = S.lessonHidden; S.lessonHidden = 0; // главная — по обычному прогрессу
+  try {
   const si = defaultSection(), sec = SECTIONS[si], li = Math.max(0, nextLessonIdx(sec)), l = sec.lessons[li], k = Math.max(0, firstOpenEx(l));
   const c = SC[sec.id], card = $('#contCard'); card.style.setProperty('--sc', c);
   $('#contEmb').innerHTML = emblem(sec.id, c);
@@ -3076,10 +3217,11 @@ function renderHome() {
   $('#contTitle').textContent = t('home.lessonT', { n: `${si + 1}.${li + 1}`, t: l.title });
   const e = l.exercises[k];
   $('#contSub').textContent = t('home.exOf', { k: k + 1, n: l.exercises.length, m: e.mode === 'wait' ? t('ex.wait') : t('ex.tempoShort') });
-  $('#contProgTxt').textContent = t('home.secDone', { s: SECTIONS.filter(sectionPassed).length, n: SECTIONS.length });
+  $('#contProgTxt').textContent = t('home.secDone', { s: SECTIONS.filter(x => sectionPassed(x)).length, n: SECTIONS.length });
   $('#contSegs').style.gridTemplateColumns = `repeat(${SECTIONS.length},1fr)`;
-  $('#contSegs').innerHTML = SECTIONS.map(s => { const d = s.lessons.filter(lessonPassed).length / s.lessons.length; return `<i style="background:${SC[s.id]}33"><b style="width:${(d * 100).toFixed(0)}%;background:${SC[s.id]}"></b></i>`; }).join('');
-  card.onclick = () => openLesson(si, li);
+  $('#contSegs').innerHTML = SECTIONS.map(s => { const d = s.lessons.filter(x => lessonPassed(x)).length / s.lessons.length; return `<i style="background:${SC[s.id]}33"><b style="width:${(d * 100).toFixed(0)}%;background:${SC[s.id]}"></b></i>`; }).join('');
+  card.onclick = () => { S.lessonHidden = 0; save(); openLesson(si, li); };
+  } finally { if (S.lessonHidden === 0) S.lessonHidden = hs; }
   $('#ver').textContent = VERSION;
   if (!heroView) {
     heroView = new StaffView($('#heroCv'));
@@ -3104,13 +3246,15 @@ function midiStatusUI() {
 }
 
 // ---- обучение: разделы ----
+function lhSeg(name, rerender) { segInit(name, lh(), v => { S.lessonHidden = +v; save(); document.body.classList.toggle('lh-on', !!lh()); rerender(); Nav.relabel(); }); }
 function renderLearn() {
+  lhSeg('lhL', renderLearn); document.body.classList.toggle('lh-on', !!lh());
   const cur = defaultSection();
-  $('#learnStat').textContent = t('learn.stat', { s: SECTIONS.filter(sectionPassed).length, n: SECTIONS.length });
+  $('#learnStat').textContent = t('learn.stat', { s: SECTIONS.filter(x => sectionPassed(x)).length, n: SECTIONS.length });
   const card = (sec, si) => {
-    const open = sectionOpen(si), passed = sectionPassed(sec), done = sec.lessons.filter(lessonPassed).length, n = sec.lessons.length, ex = examInfo(sec), c = SC[sec.id];
+    const open = sectionOpen(si), passed = sectionPassed(sec), done = sec.lessons.filter(x => lessonPassed(x)).length, n = sec.lessons.length, ex = examInfo(sec), c = SC[sec.id];
     const cls = ['poster', !open ? 'locked' : '', passed ? 'done' : '', si === cur && open && !passed ? 'cur' : ''].join(' ');
-    const state = !open ? `${LOCK}${esc(t('learn.after', { n: si }))}` : passed ? `${CHECK}${esc(t('learn.passed'))}` : done || sec.lessons.some(lessonStarted) ? esc(t('learn.inProgress')) : esc(t('learn.notStarted'));
+    const state = !open ? `${LOCK}${esc(t('learn.after', { n: si }))}` : passed ? `${CHECK}${esc(t('learn.passed'))}` : done || sec.lessons.some(x => lessonStarted(x)) ? esc(t('learn.inProgress')) : esc(t('learn.notStarted'));
     const exam = ex.passed ? `<span class="ok">${CHECK}</span>` : ex.any ? `<span>${esc(t('learn.examBest', { p: pct0(Math.max(...ex.best)) }))}</span>` : `<span>${esc(t('learn.examNone'))}</span>`;
     return `<button class="${cls}" style="--c:${c}" data-sec="${si}" data-li><span class="n">${si + 1}</span><span class="pemb">${emblem(sec.id, open ? c : '#6b6155')}</span><h2>${esc(sec.title)}</h2><p>${esc(sec.short)}</p>
       <span><span class="pbar">${esc(t('learn.lessons', { d: done, n }))}</span><span class="track"><div style="width:${(done / n * 100).toFixed(0)}%"></div></span></span>
@@ -3135,6 +3279,7 @@ function renderSection() {
   const prev = $('#secPrev'), next = $('#secNext');
   prev.textContent = si > 0 ? t('sec.prevN', { n: si }) : t('sec.prevNone'); prev.disabled = si === 0; prev.onclick = () => openSection(si - 1);
   next.textContent = si < SECTIONS.length - 1 ? t('sec.nextN', { n: si + 2 }) : t('sec.nextNone'); next.disabled = si >= SECTIONS.length - 1; next.onclick = () => openSection(si + 1);
+  $('#secLh').classList.toggle('on', !!lh()); $('#secLh').textContent = lh() ? t('lh.badge', { b: t('lh.beats' + lh()) }) : '';
   const lock = $('#secLock');
   if (!open) { lock.textContent = t('sec.locked', { prev: SECTIONS[si - 1].title }); lock.classList.add('on'); } else lock.classList.remove('on');
   const nextIdx = nextLessonIdx(sec);
@@ -3144,7 +3289,7 @@ function renderSection() {
     const lo = lessonOpen(sec, i), passed = lessonPassed(l), cur = i === nextIdx;
     const cls = ['node', passed ? 'passed' : '', cur ? 'cur' : '', !lo ? 'locked' : '', l.exam ? 'exam' : ''].join(' ');
     const inner = passed ? CHECK : !lo ? LOCK : l.exam ? esc(t('tag.exam').toLowerCase()) : `${si + 1}.${i + 1}`;
-    const sub = !lo ? (i === 0 ? t('learn.after', { n: si }) : t('sec.after', { n: `${si + 1}.${i}` })) : passed ? t('sec.done') : lessonStarted(l) ? t('sec.exDone', { d: l.exercises.filter((_, k) => exPassed(l.id, k)).length, n: l.exercises.length }) : l.bonus ? t('tag.bonus') : '';
+    const sub = !lo ? (i === 0 ? t('learn.after', { n: si }) : t('sec.after', { n: `${si + 1}.${i}` })) : passed ? t('sec.done') : lessonStarted(l) ? t('sec.exDone', { d: exList(l).filter(k => exPassed(l.id, k)).length, n: exList(l).length }) : l.bonus ? t('tag.bonus') : '';
     return `<button class="${cls}" data-lesson="${i}" ${lo ? 'data-li' : 'disabled'}><span class="c">${inner}</span><span class="id">${si + 1}.${i + 1}</span><span class="t">${esc(l.exam ? t('tag.exam') : l.title)}</span><span class="s">${esc(sub)}</span></button>`;
   }).join('');
   const progW = lastDone < 0 ? 0 : (lastDone + 0.5) / N * 94;
@@ -3171,10 +3316,11 @@ function openLesson(si, i) {
   if (!ruleView) ruleView = new StaffView($('#ruleCv'));
   const ex = generateSong(Object.assign({}, l.example, { bars: 2 }), 11 + i * 7 + si * 100);
   ruleView.setSong(ex, { static: true, fingerMode: l.example.fingering ? 'all' : S.fingerMode }); ruleView.draw({ beat: 0, mode: 'rhythm', now: 0 });
-  const target = Math.max(0, firstOpenEx(l));
-  $('#exCards').innerHTML = l.exercises.map((e, k) => {
-    const r = exRec(l.id, k);
-    const chip = e.mode === 'wait' ? t('ex.wait') : t('ex.tempo', { bpm: e.bpm });
+  lhSeg('lhS', () => openLesson(si, i)); document.body.classList.toggle('lh-on', !!lh());
+  const target = Math.max(0, firstOpenEx(l), exList(l)[0]);
+  $('#exCards').innerHTML = exList(l).map(k => {
+    const e = l.exercises[k], r = exRec(l.id, k);
+    const chip = e.mode === 'wait' ? t('ex.wait') : t('ex.tempo', { bpm: e.bpm }) + (lh() ? ' · hidden ' + t('lh.beats' + lh()) : '');
     const st = !r ? `<span class="st muted">${esc(t('ex.never'))}</span>` : r.passed ? `<span class="st ok">${CHECK}${esc(t('ex.passed'))}</span>` : `<span class="st bad">${CROSS}${esc(t('ex.failed'))}</span>`;
     return `<button class="exCard${k === target ? ' cur' : ''}" data-ex="${k}" data-li><small>${esc(t('ex.n', { n: k + 1 }))}</small><b>${esc(e.title)}</b><span class="chip">${esc(chip)}</span>${st}<span class="best">${r ? esc(t('ex.best', { r: recText(r) })) : ''}</span></button>`;
   }).join('');
@@ -3206,7 +3352,8 @@ function startLessonEx(si, i, k, seed, demo, key) {
   const cfg = Object.assign({}, e.gen, { bpm: e.bpm || 60 }); if (ky !== undefined) cfg.key = ky;
   const song = generateSong(cfg, sd);
   song.title = l.title + ' · ' + e.title;
-  startGame({ song, mode: e.mode, bpm: e.bpm || 60, demo, ctx: { kind: 'lesson', si, i, k, seed: sd }, make: d => startLessonEx(si, i, k, sd, d, ky), regen: () => startLessonEx(si, i, k) });
+  const H = e.mode === 'rhythm' ? lh() : 0;
+  startGame({ song, mode: e.mode, bpm: e.bpm || 60, demo, hidden: H, ctx: { kind: 'lesson', si, i, k, seed: sd, hidden: H }, make: d => startLessonEx(si, i, k, sd, d, ky), regen: () => startLessonEx(si, i, k) });
 }
 
 // ---- свободная игра и мелодии ----
@@ -3217,7 +3364,7 @@ function segInit(name, val, onChange) {
 // упражнения, доступные в свободной игре «как в упражнении»: пройденные (или все, если открыты все уроки)
 function exChoices() {
   const out = [];
-  SECTIONS.forEach((sec, si) => sec.lessons.forEach((l, li) => l.exercises.forEach((e, k) => { if (S.unlockAll || exPassed(l.id, k)) out.push({ si, li, k }); })));
+  SECTIONS.forEach((sec, si) => sec.lessons.forEach((l, li) => l.exercises.forEach((e, k) => { if (S.unlockAll || exPassed(l.id, k, 0)) out.push({ si, li, k }); })));
   return out;
 }
 function renderExPick() {
@@ -3391,11 +3538,14 @@ function keySignText(key) {
   return t('rem.text', { key: name[0].toUpperCase() + name.slice(1), signs: join(letters.map(l => l + '-' + suf)), notes: join(letters), sign: t(key > 0 ? 'rem.withSharp' : 'rem.withFlat') });
 }
 function showKeyReminder(o) {
+  // из игры (перегенерация, «заново»): старая пьеса останавливается, «назад» ведёт из игры
+  const fromGame = current === 'game';
+  if (fromGame) { if (game) game.stop(); Retry.reset(); $('#pauseOv').classList.remove('on'); }
   $('#keyOv').classList.add('on'); $('#keyText').textContent = keySignText(o.song.key);
   if (!keyView) keyView = new StaffView($('#keyCv'));
   requestAnimationFrame(() => { keyView.setSong({ title: '', bpm: 60, bpb: o.song.bpb, key: o.song.key, staves: o.song.staves, events: [], totalBeats: 1 }, { static: true }); keyView.draw({ beat: 0, mode: 'rhythm', now: 0 }); });
   $('#keyGo').onclick = () => { $('#keyOv').classList.remove('on'); remShown = remSig(o); startGame(o); };
-  $('#keyBack').onclick = () => { $('#keyOv').classList.remove('on'); Nav.relabel(); };
+  $('#keyBack').onclick = () => { $('#keyOv').classList.remove('on'); if (fromGame) backFrom(o); Nav.relabel(); };
   Nav.hold(600); Nav.relabel();
 }
 function withLeadIn(song, L) {
@@ -3407,11 +3557,12 @@ function withLeadIn(song, L) {
 }
 function startGame(o) {
   if (!o.demo && o.song.key && remState(remScope(o)).err >= 3 && remShown !== remSig(o)) { showKeyReminder(o); return; }
-  lastStart = o; Retry.reset();
+  lastStart = o; Retry.reset(); cdStage = null; clearTimeout(cdTimer); cdTimer = 0; $('#cdOv').classList.remove('on');
   if (game) game.stop();
   for (const ev of o.song.events) ev.beam = null;
-  // вступительный такт с паузами (два — при «взгляде вперёд» на 2 такта); только в темпе
-  const L = (o.mode === 'rhythm' || o.demo) ? ((o.hidden || 0) >= 8 && !o.demo ? 2 : 1) : 0;
+  // вступительный такт с паузами (при «взгляде вперёд» на 4 доли — два такта); только в темпе
+  // ноты видны полностью за 2×«взгляд» долей — вступления хватает, чтобы первая нота была видна целиком
+  const L = (o.mode === 'rhythm' || o.demo) ? (o.hidden && !o.demo ? Math.min(3, Math.max(1, Math.ceil(2 * o.hidden / o.song.bpb))) : 1) : 0;
   const gsong = L ? withLeadIn(o.song, L) : o.song; o.playedSong = gsong;
   Snd.ensure(); Snd.stopEffect();
   go('game'); setSc(ctxColor(o));
@@ -3434,12 +3585,24 @@ function startGame(o) {
   if (o._pauseOnStart) { setTimeout(() => pauseGame(), 30); }
 }
 // крупный отсчёт по центру: цифра появляется вместе со щелчком метронома
-function showCountdown(n) {
+// отсчёт перед стартом: READY медленно проявляется, за 2 доли пульсирует, за 1 — SET, на старте — GO
+let cdStage = null, cdTimer = 0;
+function cdShow(text, cls, dur) {
   const ov = $('#cdOv'), el = $('#cdNum');
-  if (n > 0) { el.textContent = n; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); ov.classList.add('on'); }
-  else ov.classList.remove('on');
+  clearTimeout(cdTimer); el.textContent = text; el.className = ''; void el.offsetWidth;
+  if (dur) el.style.animationDuration = dur + 'ms'; else el.style.animationDuration = '';
+  el.className = cls; ov.classList.add('on');
 }
-function flashGo() { const ov = $('#cdOv'), el = $('#cdNum'); el.textContent = t('g.go'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); ov.classList.add('on'); setTimeout(() => ov.classList.remove('on'), 600); }
+function showCountdown(n, beatMs) {
+  const bm = beatMs || 1000;
+  if (n > 2) { if (cdStage !== 'ready') { cdStage = 'ready'; cdShow(t('g.ready'), 'cd-in', Math.max(400, (n - 2) * bm)); } return; }
+  if (n === 2) { if (cdStage !== 'pulse') { cdStage = 'pulse'; cdShow(t('g.ready'), 'cd-pulse', bm); } return; }
+  if (n === 1) { if (cdStage !== 'set') { cdStage = 'set'; cdShow(t('g.set'), 'pop'); } return; }
+  // n === 0: если только что был отсчёт — GO, иначе просто прячем
+  if (cdStage === 'set' || cdStage === 'pulse' || cdStage === 'ready') { cdStage = null; flashGo(); return; }
+  if (!cdTimer) $('#cdOv').classList.remove('on');
+}
+function flashGo() { cdStage = null; cdShow(t('g.go'), 'pop go'); cdTimer = setTimeout(() => { cdTimer = 0; $('#cdOv').classList.remove('on'); }, 600); }
 // демо из паузы: после демо сразу своя попытка этой же пьесы
 let demoThenPlay = false;
 function demoFromPause() { if (!lastStart) return; $('#pauseOv').classList.remove('on'); const o = lastStart; demoThenPlay = true; o.make(true); }
@@ -3456,7 +3619,7 @@ let hudCache = {};
 function setText(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
 function hud(g) {
   const j = g.judge, c = j.c;
-  const cd = g.mode === 'rhythm' && (g.countdown || 0) <= g.song.bpb ? (g.countdown || 0) : 0; if (hudCache.cd !== cd) { hudCache.cd = cd; showCountdown(cd); }
+  const cd = g.mode === 'rhythm' && (g.countdown || 0) <= g.song.bpb ? (g.countdown || 0) : 0; if (hudCache.cd !== cd) { hudCache.cd = cd; showCountdown(cd, g.beatMs); }
   setText('#gCombo', '×' + j.combo); setText('#gScore', fmtScore(j.score));
   let pTxt = '—', rTxt = null;
   if (g.mode === 'rhythm') {
@@ -3563,14 +3726,14 @@ function showResults(sum, o) {
   let improved = false, secNote = '';
   const pass = sum.pass;
   if (isLesson) {
-    const sec = SECTIONS[ctx.si], l = sec.lessons[ctx.i], wasPassed = sectionPassed(sec);
-    DB.progress[l.id] = DB.progress[l.id] || {};
-    const prev = DB.progress[l.id][ctx.k];
+    const H = ctx.hidden || 0, P = progStore(H), sec = SECTIONS[ctx.si], l = sec.lessons[ctx.i], wasPassed = sectionPassed(sec, H);
+    P[l.id] = P[l.id] || {};
+    const prev = P[l.id][ctx.k];
     const rec = { passed: pass.ok, pitch: sum.pitchAcc, rhythm: sum.rhythmAcc, overall: sum.overall, mode: sum.mode, score: sum.score };
-    if (!prev || (pass.ok && !prev.passed) || (pass.ok === !!prev.passed && sum.overall > prev.overall)) { DB.progress[l.id][ctx.k] = rec; improved = !!prev && sum.overall > prev.overall; }
+    if (!prev || (pass.ok && !prev.passed) || (pass.ok === !!prev.passed && sum.overall > prev.overall)) { P[l.id][ctx.k] = rec; improved = !!prev && sum.overall > prev.overall; }
     save();
-    if (!wasPassed && sectionPassed(sec)) secNote = t('r.secDone', { s: sec.title }) + (SECTIONS[ctx.si + 1] ? t('r.secOpen', { s: SECTIONS[ctx.si + 1].title }) : t('r.secLast'));
-    $('#rWhat').textContent = t('r.lesson', { s: ctx.si + 1, l: ctx.i + 1, k: ctx.k + 1, n: l.exercises.length });
+    if (!H && !wasPassed && sectionPassed(sec, 0)) secNote = t('r.secDone', { s: sec.title }) + (SECTIONS[ctx.si + 1] ? t('r.secOpen', { s: SECTIONS[ctx.si + 1].title }) : t('r.secLast'));
+    $('#rWhat').textContent = t('r.lesson', { s: ctx.si + 1, l: ctx.i + 1, k: ctx.k + 1, n: l.exercises.length }) + (H ? ' · hidden ' + t('lh.beats' + H) : '');
   } else if (isFrag) $('#rWhat').textContent = t('r.frag');
   else $('#rWhat').textContent = t(ctx.kind === 'melody' ? 'r.melody' : 'r.free');
   // вердикт: в уроке — пройдено / не пройдено, вне уроков — буквенная оценка
@@ -3620,7 +3783,7 @@ function showResults(sum, o) {
   // действия
   if (isLesson) {
     const l = SECTIONS[ctx.si].lessons[ctx.i];
-    const nextK = ctx.k + 1 < l.exercises.length ? ctx.k + 1 : -1;
+    const nextK = ctx.hidden ? (exList(l, ctx.hidden).find(q => q > ctx.k) ?? -1) : ctx.k + 1 < l.exercises.length ? ctx.k + 1 : -1;
     let primary = null;
     if (pass.ok && nextK >= 0) primary = [t('a.nextEx'), () => startLessonEx(ctx.si, ctx.i, nextK)];
     if (pass.ok && nextK < 0) {
