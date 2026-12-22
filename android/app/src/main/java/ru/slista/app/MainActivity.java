@@ -148,7 +148,8 @@ public class MainActivity extends Activity {
                 if (cmd != 0x80 && cmd != 0x90) continue;  // нужны только ноты
                 if (d1 < 0) { d1 = b; continue; }
                 js.append("window.__amidi&&window.__amidi.msg('").append(id).append("',")
-                  .append(status).append(',').append(d1).append(',').append(b).append(");");
+                  .append(status).append(',').append(d1).append(',').append(b).append(',')
+                  .append((timestamp > 0 ? timestamp : System.nanoTime()) / 1000000L).append(");");
                 d1 = -1;
             }
             if (js.length() > 0) ui.post(() -> { if (!destroyed) web.evaluateJavascript(js.toString(), null); });
